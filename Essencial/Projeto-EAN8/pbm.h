@@ -8,4 +8,6 @@ typedef struct {
   int **pixels;
 } Imagem;
 
+Imagem *criar_imagem(int largura, int altura);
+
 #endif
