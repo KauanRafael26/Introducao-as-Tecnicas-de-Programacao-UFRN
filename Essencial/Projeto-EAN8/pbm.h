@@ -9,5 +9,6 @@ typedef struct {
 } Imagem;
 
 Imagem *criar_imagem(int largura, int altura);
+void liberar_imagem(Imagem *imagem);
 
 #endif
