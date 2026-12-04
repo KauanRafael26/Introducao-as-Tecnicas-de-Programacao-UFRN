@@ -1,11 +1,9 @@
 // Programa principal de geração
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <errno.h>
 #include <limits.h>
 #include "ean8.h"
 #include "pbm.h"
+#include "util.h"
 
 void preencher_codigo(Imagem *imagem, const char *codigo, int margem, int pixels_por_modulo, int altura_barras) {
   // 1. Percorrer as linhas ocupadas pelas barras.
@@ -18,28 +16,6 @@ void preencher_codigo(Imagem *imagem, const char *codigo, int margem, int pixels
       imagem->pixels[i][j] = codigo[indice_do_modulo] - '0';
     }
   }
-}
-
-int converter_inteiro(const char *texto, int *valor) {
-  // 1. Converter a string com strtol().
-  char *fim;
-  errno = 0;
-
-  long numero = strtol(texto, &fim, 10);
-
-  // 2. Verificar se a conversão foi válida.
-  if (fim == texto) return 1;
-  if (*fim != '\0') return 1;
-  if (errno == ERANGE) return 1;
-
-  // 3. Verificar os limites do tipo int.
-  if (numero < INT_MIN || numero > INT_MAX) return 1;
-
-  // 4. Armazenar o resultado em *valor.
-  *valor = (int) numero;
-
-  // 5. Retornar 0 em caso de sucesso.
-  return 0;
 }
 
 int main(int argc, char *argv[]) {
@@ -102,36 +78,62 @@ int main(int argc, char *argv[]) {
     }
   }
   // Receber o nome do arquivo.
-  if (argc >= 6) nome_arquivo = argv[5];
+  if (argc >= 6) {
+    nome_arquivo = argv[5];
+
+    if (validar_nome_arquivo(nome_arquivo) != 0) {
+      printf("Erro: O arquivo deve possuir a extensão '.pbm'.\n");
+      return 1;
+    }
+  }
   // Erro de excesso de argumentos.
   if (argc > 6) {
     printf("Erro: Excesso de argumentos informados.\n");
     return 1;
   }
 
-  // 8. Calcular as dimensões da imagem.
+  // 8. Valida se as dimensões da imagem não estouram o limite de inteiros
+  if (margem > INT_MAX / 2 || pixels_por_modulo > (INT_MAX - 2 * margem) / TAM_CODIGO || altura_barras > INT_MAX - 2 * margem) {
+    printf("Erro: Dimensões da imagem muito grandes.\n");
+    return 1;
+  }
+
+  // 9. Calcular as dimensões da imagem.
   int largura = TAM_CODIGO * pixels_por_modulo + 2 * margem;
   int altura = altura_barras + 2 * margem;
 
-  // 9. Criar a imagem.
+  // 10. Verificar sobrescrita.
+  int sobrescrita = verificar_sobrescrita(nome_arquivo);
+
+  if (sobrescrita == 1) {
+    printf("Erro: O arquivo resultante já existe.\n");
+    return 1;
+  }
+
+  if (sobrescrita == 2) {
+    printf("Erro: Falha ao verificar o arquivo.\n");
+    return 1;
+  }
+
+  // 11. Criar a imagem.
   Imagem *imagem = criar_imagem(largura, altura);
 
-  // 10. Verificar se a imagem foi criada.
+  // 12. Verificar se a imagem foi criada.
   if (imagem == NULL) {
     printf("Erro: Falha ao criar a imagem.\n");
     return 1;
   }
 
-  // 11. Preencher a imagem com o código de barras.
+  // 13. Preencher a imagem com o código de barras.
   preencher_codigo(imagem, identificador_codificado, margem, pixels_por_modulo, altura_barras);
 
-  // 12. Salvar a imagem em um arquivo PBM.
+  // 14. Salvar a imagem em um arquivo PBM.
   int salvamento = salvar_pbm(imagem, nome_arquivo);
 
-  // 13. Liberar a imagem.
+  // 15. Liberar a imagem.
   liberar_imagem(imagem);
 
-  // 14. Verificar o resultado da operação de salvamento.
+  // 16. Verificar o resultado da operação de salvamento.
   if (salvamento == 1) {
     printf("Erro: Falha ao salvar a imagem.\n");
     return 1;
