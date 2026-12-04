@@ -110,7 +110,7 @@ static int proximo_caractere_pbm(FILE *arquivo) {
     }
 
     if (caractere == '#') {
-      while ((caractere == fgetc(arquivo)) != '\n' && caractere != EOF) {
+      while ((caractere = fgetc(arquivo)) != '\n' && caractere != EOF) {
         // Ignorar o comentário.
       }
 
@@ -186,7 +186,7 @@ Imagem *ler_pbm(const char *nome_arquivo) {
   // Proteção contra imagens muito grandes.
   if (largura > 10000 || altura > 10000 || largura > 10000000 / altura) {
     fclose(arquivo);
-    retunr NULL;
+    return NULL;
   }
 
   // 5. Criar a imagem com criar_imagem().
