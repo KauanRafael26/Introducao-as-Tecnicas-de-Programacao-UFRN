@@ -1,4 +1,5 @@
 // Programa principal de extração
+#include <string.h>
 #include "ean8.h"
 #include "pbm.h"
 #include "util.h"
@@ -34,19 +35,28 @@ int extrair_codigo(const Imagem *imagem, char *codigo) {
       int pixel = imagem->pixels[i][coluna];
       
       // Verificar os demais pixels do módulo.
-      if (pixel != imagem->pixels[i][coluna + 1] && pixel != imagem->pixels[i][coluna + 2]) {
-        modulo_valido = 0;
-        break;
+      for (int p = 1; p < pixels_por_modulo; p++) {
+        if (pixel != imagem->pixels[i][coluna + p]) {
+          modulo_valido = 0;
+          break;
+        }
       }
+      if (!modulo_valido) break;
 
       // Armazenar o módulo recuperado.
       codigo[k] = pixel + '0';
     }
 
+    if (!modulo_valido) continue;
+    codigo[TAM_CODIGO] = '\0';
+
     // 6. Validar os módulos e os marcadores.
+    if (strncmp(codigo, "101", 3) != 0 || strncmp(codigo + 31, "01010", 5) != 0 || strncmp(codigo + 64, "101", 3) != 0) {
+      continue;
+    }
 
     // 7. Retornar o resultado.
-
+    return 0;
   }
 
   return 1;
