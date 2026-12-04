@@ -1,6 +1,20 @@
 // Programa principal de geração
 #include <stdio.h>
 #include "ean8.h"
+#include "pbm.h"
+
+void preencher_codigo(Imagem *imagem, const char *codigo, int margem, int pixels_por_modulo, int altura_barras) {
+  // 1. Percorrer as linhas ocupadas pelas barras.
+  for (int i = margem; i < margem + altura_barras; i++) {
+    // 2. Percorrer as colunas ocupadas pelas barras.
+    for (int j = margem; j < margem + TAM_CODIGO * pixels_por_modulo; j++) {
+      // 3. Identificar o módulo correspondente à coluna.
+      int indice_do_modulo = (j - margem) / pixels_por_modulo;
+      // 4. Preencher o pixel com o valor do módulo.
+      imagem->pixels[i][j] = codigo[indice_do_modulo] - '0';
+    }
+  }
+}
 
 int main(int argc, char *argv[]) {
   // 1. Verificar se o identificador foi informado.
