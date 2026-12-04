@@ -198,10 +198,29 @@ Imagem *ler_pbm(const char *nome_arquivo) {
 
   // 6. Ler e validar os pixels.
   for (int i = 0; i < altura; i++) {
-    
+    for (int j = 0; j < largura; j++) {
+      int pixel = proximo_caractere_pbm(arquivo);
+
+      if (pixel != '0' && pixel != '1') {
+        liberar_imagem(imagem);
+        fclose(arquivo);
+        return NULL;
+      }
+
+      imagem->pixels[i][j] = pixel - '0';
+    }
   }
 
   // 7. Fechar o arquivo.
+  int extra = proximo_caractere_pbm(arquivo);
+  int erro = ferror(arquivo);
+  int fechamento = fclose(arquivo);
+
+  if (extra != EOF || erro || fechamento == EOF) {
+    liberar_imagem(imagem);
+    return NULL;
+  }
 
   // 8. Retornar o ponteiro para a imagem.
+  return imagem;
 }
