@@ -1,7 +1,9 @@
 // Criação, leitura, escrita e liberação de imagens
 #include <stdlib.h>
 #include <stdio.h>
+#include <ctype.h>
 #include "pbm.h"
+#include "util.h"
 
 Imagem *criar_imagem(int largura, int altura) {
   // 1. Validar as dimensões.
@@ -97,4 +99,109 @@ int salvar_pbm(const Imagem *imagem, const char *nome_arquivo) {
 
   // 6. Retornar o resultado da operação.
   return 0;
+}
+
+static int proximo_caractere_pbm(FILE *arquivo) {
+  int caractere;
+
+  while ((caractere = fgetc(arquivo)) != EOF) {
+    if (isspace(caractere)) {
+      continue;
+    }
+
+    if (caractere == '#') {
+      while ((caractere == fgetc(arquivo)) != '\n' && caractere != EOF) {
+        // Ignorar o comentário.
+      }
+
+      continue;
+    }
+
+    return caractere;
+  }
+
+  return EOF;
+}
+
+static int ler_dimensao_pbm(FILE *arquivo, int *valor) {
+  char texto[32];
+  int i = 0;
+
+  int caractere = proximo_caractere_pbm(arquivo);
+
+  // 1. Armazenar os dígitos na string.
+  while (caractere >= '0' && caractere <= '9') {
+    if (i >= 31) return 1;
+
+    texto[i++] = (char) caractere;
+    caractere = fgetc(arquivo);
+  }
+
+  // 2. Verificar se a leitura foi válida.
+  if (i == 0 || (!isspace(caractere) && caractere != '#')) {
+    return 1;
+  }
+
+  // 3. Devolver o marcador de comentário ao arquivo.
+  if (caractere == '#' && ungetc(caractere, arquivo) == EOF) {
+    return 1;
+  }
+
+  // 4. Finalizar a string.
+  texto[i] = '\0';
+
+  // 5. Converter e validar a dimensão.
+  if (converter_inteiro(texto, valor) != 0 || *valor <= 0) {
+    return 1;
+  }
+
+  return 0;
+}
+
+Imagem *ler_pbm(const char *nome_arquivo) {
+  // 1. Abrir o arquivo para leitura.
+  FILE *arquivo = fopen(nome_arquivo, "r");
+
+  // 2. Verificar se o arquivo foi aberto.
+  if (arquivo == NULL) return NULL;
+
+  // 3. Ler e validar o formato P1.
+  if (fgetc(arquivo) != 'P' || fgetc(arquivo) != '1') {
+    fclose(arquivo);
+    return NULL;
+  }
+
+  int separador = fgetc(arquivo);
+  if((!isspace(separador) && separador != '#') || ungetc(separador, arquivo) == EOF) {
+    fclose(arquivo);
+    return NULL;
+  }
+
+  // 4. Ler e validar a largura e a altura.
+  int largura, altura;
+  if (ler_dimensao_pbm(arquivo, &largura) != 0 || ler_dimensao_pbm(arquivo, &altura) != 0) {
+    fclose(arquivo);
+    return NULL;
+  }
+  // Proteção contra imagens muito grandes.
+  if (largura > 10000 || altura > 10000 || largura > 10000000 / altura) {
+    fclose(arquivo);
+    retunr NULL;
+  }
+
+  // 5. Criar a imagem com criar_imagem().
+  Imagem *imagem = criar_imagem(largura, altura);
+  if (imagem == NULL) {
+    fclose(arquivo);
+    return NULL;
+  }
+
+  // 6. Ler e validar os pixels.
+  for (int i = 0; i < altura; i++) {
+    
+  }
+
+  // 7. Fechar o arquivo.
+
+  // 8. Retornar o ponteiro para a imagem.
 }
