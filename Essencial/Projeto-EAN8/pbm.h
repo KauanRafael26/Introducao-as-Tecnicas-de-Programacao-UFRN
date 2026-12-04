@@ -10,5 +10,6 @@ typedef struct {
 
 Imagem *criar_imagem(int largura, int altura);
 void liberar_imagem(Imagem *imagem);
+int salvar_pbm(const Imagem *imagem, const char *nome_arquivo);
 
 #endif

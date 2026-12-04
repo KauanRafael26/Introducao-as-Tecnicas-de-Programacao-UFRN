@@ -1,5 +1,6 @@
 // Criação, leitura, escrita e liberação de imagens
 #include <stdlib.h>
+#include <stdio.h>
 #include "pbm.h"
 
 Imagem *criar_imagem(int largura, int altura) {
@@ -58,5 +59,42 @@ void liberar_imagem(Imagem *imagem) {
 
   // 4. Liberar a estrutura Imagem.
   free(imagem);
+}
 
+int salvar_pbm(const Imagem *imagem, const char *nome_arquivo) {
+  // 1. Abrir o arquivo para escrita.
+  FILE *arquivo;
+  arquivo = fopen(nome_arquivo, "w");
+
+  // 2. Verificar se o arquivo foi aberto.
+  if (arquivo == NULL) {
+    return 1;
+  }
+
+  // 3. Escrever o cabeçalho PBM.
+  if (fprintf(arquivo, "P1\n%d %d\n", imagem->largura, imagem->altura) < 0) {
+    fclose(arquivo);
+    return 1;
+  }
+
+  // 4. Escrever os pixels da matriz.
+  for (int i = 0; i < imagem->altura; i++) {
+    for (int j = 0; j < imagem->largura; j++) {
+      if (fprintf(arquivo, "%d", imagem->pixels[i][j]) < 0) {
+        fclose(arquivo);
+        return 1;
+      }
+    }
+
+    if (fprintf(arquivo, "\n") < 0) {
+      fclose(arquivo);
+      return 1;
+    }
+  }
+
+  // 5. Fechar o arquivo.
+  if (fclose(arquivo) == EOF) return 1;
+
+  // 6. Retornar o resultado da operação.
+  return 0;
 }
