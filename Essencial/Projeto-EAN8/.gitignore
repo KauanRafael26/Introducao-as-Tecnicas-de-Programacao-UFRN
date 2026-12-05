@@ -1,0 +1,17 @@
+# Executáveis
+/gerar_codigo
+/ler_codigo
+*.exe
+
+# Arquivos de compilação
+*.o
+*.out
+
+# Imagens geradas durante o uso
+*.pbm
+!/exemplos/*.pbm
+
+# Arquivos temporários
+*.tmp
+*.swp
+*~
