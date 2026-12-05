@@ -10,10 +10,19 @@ Projeto da terceira unidade de Introdução às Técnicas de Programação (ITP)
 - Leitura de imagens PBM ASCII (P1), com pixels consecutivos ou separados por espaços e comentários.
 - Detecção e decodificação de códigos horizontais com módulos uniformes, preservando zeros à esquerda.
 - Compartilhamento de funções entre dois programas com compilação independente.
+- Ajuda integrada (`--help`) nos dois executáveis, com descrição dos argumentos, exemplos e códigos de retorno.
+- Mensagens de erro explicativas enviadas à saída de erros (`stderr`).
 
 ## Requisitos e compilação
 
 Os comandos abaixo consideram Linux ou um ambiente compatível, com GCC (C11) e GNU Make. Não são necessárias bibliotecas externas. Após clonar ou baixar o repositório, abra o terminal na raiz do projeto.
+
+```bash
+git clone https://github.com/KauanRafael26/Codigo-de-Barras-EAN8.git
+cd Codigo-de-Barras-EAN8
+```
+
+O Git é necessário apenas para a opção de clonagem; o projeto também pode ser baixado como ZIP pelo GitHub.
 
 ### Com Makefile
 
@@ -45,6 +54,17 @@ O alvo `clean` não remove arquivos-fonte nem imagens PBM.
 gcc -std=c11 -Wall -Wextra -Wpedantic gerar_codigo.c ean8.c pbm.c util.c -o gerar_codigo
 gcc -std=c11 -Wall -Wextra -Wpedantic ler_codigo.c ean8.c pbm.c util.c -o ler_codigo
 ```
+
+## Ajuda no terminal
+
+Após compilar, consulte a sintaxe, os argumentos, os exemplos de uso e os códigos de retorno:
+
+```bash
+./gerar_codigo --help
+./ler_codigo --help
+```
+
+A opção `--help` deve ser informada sozinha. Ela exibe a ajuda e encerra o programa com código de retorno `0`, sem gerar ou ler uma imagem.
 
 ## Uso do gerador
 
@@ -90,7 +110,7 @@ Usar um nome com espaços (entre aspas):
 ./gerar_codigo 40170725 4 3 50 "meu codigo.pbm"
 ```
 
-Se o arquivo já existir, o programa solicitará confirmação. Digite `s` ou `S` e pressione Enter para sobrescrever. Qualquer outra resposta cancela a operação e preserva o arquivo anterior.
+Se o arquivo já existir, o programa solicitará confirmação. Digite `s` ou `S` e pressione Enter para sobrescrever. Qualquer outra resposta cancela a operação e preserva o arquivo anterior. Quando o gerador salva uma imagem com sucesso, encerra com código de retorno `0`, sem imprimir uma mensagem de confirmação. A pergunta de sobrescrita, quando necessária, é exibida na saída padrão.
 
 ## Uso do extrator
 
@@ -145,9 +165,23 @@ O extrator foi desenvolvido para imagens digitais com códigos horizontais, mód
 
 ## Erros comuns
 
+Os erros são enviados a `stderr`. Quando o problema está nos argumentos, o programa indica também o comando `--help`. O extrator envia apenas o identificador a `stdout` quando a extração é bem-sucedida; a ajuda e a confirmação de sobrescrita também utilizam `stdout` nos respectivos programas.
+
+Por exemplo:
+
+```text
+$ ./gerar_codigo 40170725 -5
+Erro: Margem inválida.
+Informe um número inteiro maior ou igual a zero.
+Consulte './gerar_codigo --help' para mais informações.
+```
+
 | Problema | Como corrigir |
 | --- | --- |
-| Identificador inválido | Informe exatamente oito dígitos e confira o dígito verificador. |
+| Identificador ausente ou comprimento incorreto | Informe exatamente oito dígitos. |
+| Caracteres inválidos | Utilize apenas os dígitos de 0 a 9. |
+| Dígito verificador incorreto | Confira o último dígito do identificador. |
+| Quantidade excessiva de argumentos | Informe somente os argumentos previstos na sintaxe. |
 | Margem inválida | Use um inteiro maior ou igual a zero. |
 | Largura do módulo ou altura inválida | Use inteiros maiores que zero. |
 | Nome de saída inválido | Termine o nome com `.pbm` em minúsculas. |
@@ -160,10 +194,35 @@ O extrator foi desenvolvido para imagens digitais com códigos horizontais, mód
 
 | Programa | `0` | `1` | `2` |
 | --- | --- | --- | --- |
-| `gerar_codigo` | Sucesso | Erro ou cancelamento | — |
-| `ler_codigo` | Sucesso | Argumentos incorretos ou falha de leitura | Nenhum EAN-8 válido encontrado |
+| `gerar_codigo` | Sucesso ou ajuda | Erro ou cancelamento | — |
+| `ler_codigo` | Sucesso ou ajuda | Argumentos incorretos ou falha de leitura | Nenhum EAN-8 válido encontrado |
+
+Em um shell compatível com Bash, `echo $?` exibe o código de retorno do último comando.
+
+É possível separar o identificador e as mensagens de erro:
+
+```bash
+./ler_codigo teste.pbm > identificador.txt 2> erros.txt
+```
 
 ## Organização do código
+
+```text
+Codigo-de-Barras-EAN8/
+├── gerar_codigo.c
+├── ler_codigo.c
+├── ean8.c
+├── ean8.h
+├── pbm.c
+├── pbm.h
+├── util.c
+├── util.h
+├── Makefile
+├── README.md
+└── .gitignore
+```
+
+O diretório `exemplos/` pode ser incluído para armazenar imagens de demonstração. Os executáveis são criados localmente por `make` e não precisam ser versionados.
 
 | Arquivos | Responsabilidade |
 | --- | --- |
@@ -171,7 +230,7 @@ O extrator foi desenvolvido para imagens digitais com códigos horizontais, mód
 | `ler_codigo.c` | Leitura, extração dos módulos e apresentação do identificador. |
 | `ean8.c` e `ean8.h` | Validação, cálculo do dígito verificador, codificação e decodificação. |
 | `pbm.c` e `pbm.h` | Estrutura `Imagem`, alocação, liberação, leitura e escrita de PBM. |
-| `util.c` e `util.h` | Conversão de inteiros, validação de nomes e confirmação de sobrescrita. |
+| `util.c` e `util.h` | Conversão de inteiros, validação de nomes, confirmação de sobrescrita e mensagens de erro. |
 | `Makefile` | Compilação dos dois programas. |
 | `.gitignore` | Exclusão de executáveis, arquivos intermediários e imagens geradas. |
 
@@ -179,6 +238,6 @@ O extrator foi desenvolvido para imagens digitais com códigos horizontais, mód
 
 O repositório armazena os arquivos-fonte, os cabeçalhos, o Makefile e a documentação. Os executáveis são gerados localmente pela compilação. Imagens selecionadas para demonstração podem ser mantidas em `exemplos/`.
 
-## Desenvolvimento
+## Escopo
 
-A implementação atual contempla a geração e a extração de EAN-8 em PBM ASCII. A renderização dos dígitos abaixo das barras e o suporte ao PBM binário (P4) ainda não fazem parte desta versão.
+Esta versão contempla a geração e a extração de códigos EAN-8 em PBM ASCII (P1), por linha de comando. A renderização de dígitos abaixo das barras, o formato PBM binário (P4) e uma interface gráfica não fazem parte do escopo.
