@@ -1,10 +1,11 @@
 // Programa principal de extração
-#include <string.h>
+#include <stdio.h>
 #include "ean8.h"
 #include "pbm.h"
-#include "util.h"
 
-int extrair_codigo(const Imagem *imagem, char *codigo) {
+int extrair_codigo(const Imagem *imagem, char *identificador) {
+  char codigo[TAM_CODIGO + 1];
+
   // 1. Percorrer as linhas da imagem.
   for (int i = 0; i < imagem->altura; i++) {
     int inicio = -1;
@@ -50,14 +51,49 @@ int extrair_codigo(const Imagem *imagem, char *codigo) {
     if (!modulo_valido) continue;
     codigo[TAM_CODIGO] = '\0';
 
-    // 6. Validar os módulos e os marcadores.
-    if (strncmp(codigo, "101", 3) != 0 || strncmp(codigo + 31, "01010", 5) != 0 || strncmp(codigo + 64, "101", 3) != 0) {
-      continue;
-    }
+    // 6. Decodificar e validar o identificador.
+    if (decodificar_ean8(codigo, identificador) != 0) continue;
 
     // 7. Retornar o resultado.
-    return;
+    return 0;
   }
 
   return 1;
+}
+
+int main(int argc, char *argv[]) {
+  // 1. Verificar a quantidade de argumentos.
+  if (argc != 2) {
+    printf("Erro: Forneça apenas o nome do arquivo que deseja fazer a leitura.\n");
+    return 1;
+  }
+
+  // 2. Ler o arquivo PBM.
+  Imagem *imagem = ler_pbm(argv[1]);
+
+  // 3. Verificar se a imagem foi carregada.
+  if (imagem == NULL) {
+    printf("Erro: Falha na leitura da imagem.\n");
+    return 1;
+  }
+
+  // 4. Declarar a string do identificador.
+  char identificador[TAM_IDENTIFICADOR + 1];
+
+  // 5. Extrair o identificador.
+  int extracao = extrair_codigo(imagem, identificador);
+
+  // 6. Liberar a imagem.
+  liberar_imagem(imagem);
+
+  // 7. Verificar o resultado da extração.
+  if (extracao != 0) {
+    printf("Erro: Falha na extração da imagem.\n");
+    return 2;
+  }
+
+  // 8. Exibir o identificador.
+  printf("O identificador de %s é: %s\n", argv[1], identificador);
+
+  return 0;
 }
