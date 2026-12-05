@@ -72,9 +72,18 @@ int main(int argc, char *argv[]) {
     return 0;
   }
 
-  // 1. Verificar se o identificador foi informado.
+  // 1. Verificar a quantidade de argumentos.
   if (argc < 2) {
-    printf("Erro: Adicione um identificador.\n");
+    informar_erro("Identificador EAN-8 não informado.\n"
+                  "Forneça um identificador de 8 dígitos.",
+                  argv[0]);
+    return 1;
+  }
+
+  if (argc > 6) {
+    informar_erro("Quantidade excessiva de argumentos.\n"
+                  "Informe um identificador e até 4 argumentos opcionais.",
+                  argv[0]);
     return 1;
   }
 
@@ -83,14 +92,20 @@ int main(int argc, char *argv[]) {
   
   // 3. Informar o erro específico, caso seja inválido.
   if (validacao != 0) {
-    printf("Erro: Identificador inválido.\n");
-    
     if (validacao == 1) {
-      printf("O identificador deve ter 8 caracteres.\n");
+      informar_erro("Comprimento inválido do identificador.\n"
+                    "O identificador deve possuir exatamente 8 dígitos.",
+                    argv[0]);
+
     } else if (validacao == 2) {
-      printf("Todos os caracteres devem ser numéricos.\n");
+      informar_erro("Identificador contém caracteres inválidos.\n"
+                    "Utilize apenas os dígitos de 0 a 9.",
+                    argv[0]);
+
     } else if (validacao == 3) {
-      printf("O dígito verificador é inválido.\n");
+      informar_erro("Dígito verificador incorreto.\n"
+                    "Confira o último dígito do identificador EAN-8.",
+                    argv[0]);
     }
 
     return 1;
@@ -108,25 +123,33 @@ int main(int argc, char *argv[]) {
   int altura_barras = 50;
   const char *nome_arquivo = "codigo.pbm";
 
-  // 7. Receber os argumentos opcionais
+  // 7. Receber os argumentos opcionais.
   // Receber a margem.
   if (argc >= 3) {
     if (converter_inteiro(argv[2], &margem) != 0 || margem < 0) {
-      printf("Erro: Margem inválida.\n");
+      informar_erro("Margem inválida.\n"
+                    "Informe um número inteiro maior ou igual a zero.",
+                    argv[0]);
       return 1;
     }
   }
   // Receber os pixels por módulo.
   if (argc >= 4) {
-    if (converter_inteiro(argv[3], &pixels_por_modulo) != 0 || pixels_por_modulo <= 0) {
-      printf("Erro: Quantidade de pixels por módulo inválida.\n");
+    if (converter_inteiro(argv[3], &pixels_por_modulo) != 0 ||
+        pixels_por_modulo <= 0) {
+      informar_erro("Quantidade de pixels por módulo inválida.\n"
+                    "Informe um número inteiro maior que zero.",
+                    argv[0]);
       return 1;
     }
   }
   // Receber a altura das barras.
   if (argc >= 5) {
-    if (converter_inteiro(argv[4], &altura_barras) != 0 || altura_barras <= 0) {
-      printf("Erro: Altura das barras inválida.\n");
+    if (converter_inteiro(argv[4], &altura_barras) != 0 ||
+        altura_barras <= 0) {
+      informar_erro("Altura das barras inválida.\n"
+                    "Informe um número inteiro maior que zero.",
+                    argv[0]);
       return 1;
     }
   }
@@ -135,19 +158,19 @@ int main(int argc, char *argv[]) {
     nome_arquivo = argv[5];
 
     if (validar_nome_arquivo(nome_arquivo) != 0) {
-      printf("Erro: O arquivo deve possuir a extensão '.pbm'.\n");
+      informar_erro("Nome do arquivo de saída inválido.\n"
+                    "Utilize a extensão '.pbm' em letras minúsculas.",
+                    argv[0]);
       return 1;
     }
-  }
-  // Erro de excesso de argumentos.
-  if (argc > 6) {
-    printf("Erro: Excesso de argumentos informados.\n");
-    return 1;
   }
 
   // 8. Valida se as dimensões da imagem não estouram o limite de inteiros
   if (margem > INT_MAX / 2 || pixels_por_modulo > (INT_MAX - 2 * margem) / TAM_CODIGO || altura_barras > INT_MAX - 2 * margem) {
-    printf("Erro: Dimensões da imagem muito grandes.\n");
+    informar_erro("Dimensões da imagem excedem o limite de inteiros.\n"
+                  "Reduza a margem, a largura dos módulos "
+                  "ou a altura das barras.",
+                  argv[0]);
     return 1;
   }
 
@@ -159,12 +182,16 @@ int main(int argc, char *argv[]) {
   int sobrescrita = verificar_sobrescrita(nome_arquivo);
 
   if (sobrescrita == 1) {
-    printf("Erro: O arquivo resultante já existe.\n");
+    informar_erro("O arquivo resultante já existe "
+                  "e a sobrescrita não foi autorizada.",
+                  NULL);
     return 1;
   }
 
   if (sobrescrita == 2) {
-    printf("Erro: Falha ao verificar o arquivo.\n");
+    informar_erro("Não foi possível verificar o arquivo de destino.\n"
+                  "Confira o caminho e as permissões de acesso.",
+                  NULL);
     return 1;
   }
 
@@ -173,7 +200,10 @@ int main(int argc, char *argv[]) {
 
   // 12. Verificar se a imagem foi criada.
   if (imagem == NULL) {
-    printf("Erro: Falha ao criar a imagem.\n");
+    informar_erro("Não foi possível criar a imagem.\n"
+                  "Verifique os limites de 10.000 pixels por dimensão "
+                  "e 10.000.000 de pixels no total, além da memória disponível.",
+                  NULL);
     return 1;
   }
 
@@ -188,7 +218,10 @@ int main(int argc, char *argv[]) {
 
   // 16. Verificar o resultado da operação de salvamento.
   if (salvamento == 1) {
-    printf("Erro: Falha ao salvar a imagem.\n");
+    informar_erro("Não foi possível salvar a imagem.\n"
+                  "Confira o caminho, as permissões de escrita "
+                  "e o espaço disponível.",
+                  NULL);
     return 1;
   }
 

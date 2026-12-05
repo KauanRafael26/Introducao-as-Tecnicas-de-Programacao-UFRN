@@ -3,6 +3,7 @@
 #include <string.h>
 #include "ean8.h"
 #include "pbm.h"
+#include "util.h"
 
 int extrair_codigo(const Imagem *imagem, char *identificador) {
   char codigo[TAM_CODIGO + 1];
@@ -100,7 +101,16 @@ int main(int argc, char *argv[]) {
 
   // 1. Verificar a quantidade de argumentos.
   if (argc != 2) {
-    printf("Erro: Forneça apenas o nome do arquivo que deseja fazer a leitura.\n");
+    if (argc < 2) {
+      informar_erro("Arquivo de entrada não informado.\n"
+                    "Forneça o caminho de uma imagem PBM.",
+                    argv[0]);
+    } else {
+      informar_erro("Quantidade excessiva de argumentos.\n"
+                    "Informe apenas um arquivo PBM.",
+                    argv[0]);
+    }
+
     return 1;
   }
 
@@ -109,7 +119,14 @@ int main(int argc, char *argv[]) {
 
   // 3. Verificar se a imagem foi carregada.
   if (imagem == NULL) {
-    printf("Erro: Arquivo inexistente, inacessível ou PBM inválido.\n");
+    fprintf(stderr, "Arquivo: %s\n", argv[1]);
+
+    informar_erro("Não foi possível carregar a imagem PBM.\n"
+                  "Verifique se o arquivo existe, é acessível, "
+                  "está no formato P1 válido e respeita os limites "
+                  "de dimensões. Verifique também a memória disponível.",
+                  NULL);
+
     return 1;
   }
 
@@ -124,7 +141,11 @@ int main(int argc, char *argv[]) {
 
   // 7. Verificar o resultado da extração.
   if (extracao != 0) {
-    printf("Erro: Nenhum código EAN-8 válido encontrado na imagem.\n");
+    informar_erro("Nenhum código EAN-8 válido encontrado na imagem.\n"
+                  "Verifique se as barras estão na horizontal, "
+                  "os módulos são uniformes e o identificador é válido.",
+                  NULL);
+
     return 2;
   }
 
