@@ -1,5 +1,6 @@
 // Programa principal de geração
 #include <stdio.h>
+#include <string.h>
 #include <limits.h>
 #include "ean8.h"
 #include "pbm.h"
@@ -18,7 +19,59 @@ void preencher_codigo(Imagem *imagem, const char *codigo, int margem, int pixels
   }
 }
 
+// Função de comando "--help" para ajudar o usuário
+static void exibir_ajuda(const char *programa) {
+  printf("GERADOR DE CÓDIGOS DE BARRAS EAN-8\n\n");
+
+  printf("Gera uma imagem PBM (P1) a partir de um "
+         "identificador EAN-8 válido.\n\n");
+
+  printf("USO:\n");
+  printf("  %s <identificador> [margem] "
+         "[pixels_por_modulo] [altura] [arquivo]\n\n",
+         programa);
+
+  printf("ARGUMENTOS:\n");
+
+  printf("  identificador\n");
+  printf("    Identificador EAN-8 de 8 dígitos, "
+         "incluindo o dígito verificador.\n\n");
+
+  printf("  margem\n");
+  printf("    Margem da imagem em pixels (>= 0).\n");
+  printf("    Padrão: 4.\n\n");
+
+  printf("  pixels_por_modulo\n");
+  printf("    Largura de cada módulo em pixels (> 0).\n");
+  printf("    Padrão: 3.\n\n");
+
+  printf("  altura\n");
+  printf("    Altura das barras em pixels (> 0).\n");
+  printf("    Padrão: 50.\n\n");
+
+  printf("  arquivo\n");
+  printf("    Nome do arquivo PBM de saída.\n");
+  printf("    Padrão: codigo.pbm.\n\n");
+
+  printf("OPÇÕES:\n");
+  printf("  --help    Exibe esta mensagem de ajuda.\n\n");
+
+  printf("EXEMPLOS:\n");
+  printf("  %s 40170725\n", programa);
+  printf("  %s 40170725 4 3 50 teste.pbm\n\n", programa);
+
+  printf("OBSERVAÇÕES:\n");
+  printf("  Os argumentos opcionais são posicionais.\n");
+  printf("  Caso o arquivo já exista, será solicitada "
+         "autorização para sobrescrevê-lo.\n");
+}
+
 int main(int argc, char *argv[]) {
+  if (argc == 2 && strcmp(argv[1], "--help") == 0) {
+    exibir_ajuda(argv[0]);
+    return 0;
+  }
+
   // 1. Verificar se o identificador foi informado.
   if (argc < 2) {
     printf("Erro: Adicione um identificador.\n");

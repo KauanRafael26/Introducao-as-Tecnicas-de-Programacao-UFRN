@@ -1,5 +1,6 @@
 // Programa principal de extração
 #include <stdio.h>
+#include <string.h>
 #include "ean8.h"
 #include "pbm.h"
 
@@ -61,7 +62,42 @@ int extrair_codigo(const Imagem *imagem, char *identificador) {
   return 1;
 }
 
+static void exibir_ajuda(const char *programa) {
+  printf("EXTRATOR DE CÓDIGOS DE BARRAS EAN-8\n\n");
+
+  printf("Localiza e decodifica um código EAN-8 "
+         "presente em uma imagem PBM (P1).\n\n");
+
+  printf("USO:\n");
+  printf("  %s <arquivo>\n\n", programa);
+
+  printf("ARGUMENTOS:\n");
+  printf("  arquivo\n");
+  printf("    Caminho da imagem PBM a ser analisada.\n\n");
+
+  printf("OPÇÕES:\n");
+  printf("  --help    Exibe esta mensagem de ajuda.\n\n");
+
+  printf("EXEMPLOS:\n");
+  printf("  %s codigo.pbm\n", programa);
+  printf("  %s exemplos/teste.pbm\n\n", programa);
+
+  printf("SAÍDA:\n");
+  printf("  Identificador EAN-8 de 8 dígitos, "
+         "incluindo o dígito verificador.\n\n");
+
+  printf("CÓDIGOS DE RETORNO:\n");
+  printf("  0    Execução bem-sucedida.\n");
+  printf("  1    Argumentos ou arquivo inválidos.\n");
+  printf("  2    Nenhum EAN-8 válido encontrado.\n");
+}
+
 int main(int argc, char *argv[]) {
+  if (argc == 2 && strcmp(argv[1], "--help") == 0) {
+    exibir_ajuda(argv[0]);
+    return 0;
+  }
+
   // 1. Verificar a quantidade de argumentos.
   if (argc != 2) {
     printf("Erro: Forneça apenas o nome do arquivo que deseja fazer a leitura.\n");
