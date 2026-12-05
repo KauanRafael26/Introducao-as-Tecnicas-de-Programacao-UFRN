@@ -73,7 +73,7 @@ int main(int argc, char *argv[]) {
 
   // 3. Verificar se a imagem foi carregada.
   if (imagem == NULL) {
-    printf("Erro: Falha na leitura da imagem.\n");
+    printf("Erro: Arquivo inexistente, inacessível ou PBM inválido.\n");
     return 1;
   }
 
@@ -88,12 +88,12 @@ int main(int argc, char *argv[]) {
 
   // 7. Verificar o resultado da extração.
   if (extracao != 0) {
-    printf("Erro: Falha na extração da imagem.\n");
+    printf("Erro: Nenhum código EAN-8 válido encontrado na imagem.\n");
     return 2;
   }
 
   // 8. Exibir o identificador.
-  printf("O identificador de %s é: %s\n", argv[1], identificador);
+  printf("%s\n", identificador);
 
   return 0;
 }
