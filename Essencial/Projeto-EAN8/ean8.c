@@ -76,3 +76,56 @@ void codificar_ean8(const char *identificador, char *codigo) {
   // 5. Inserir o marcador final.
   strcat(codigo, "101");
 }
+
+int decodificar_ean8(const char *codigo, char *identificador) {
+  // 1. Validar o comprimento do código.
+  if (strlen(codigo) != TAM_CODIGO) return 1;
+
+  // 2. Validar os marcadores.
+  if (strncmp(codigo, "101", 3) != 0 || strncmp(codigo + 31, "01010", 5) != 0 || strncmp(codigo + 64, "101", 3) != 0) {
+    return 1;
+  }
+
+  // 3. Decodificar os quatro primeiros dígitos.
+  for (int i = 0; i < TAM_IDENTIFICADOR / 2; i++) {
+    int inicio = 3 + i * 7;
+    int encontrado = -1;
+
+    for (int d = 0; d < 10; d++) {
+      if (strncmp(codigo + inicio, L_CODE[d], 7) == 0) {
+        encontrado = d;
+        identificador[i] = encontrado + '0';
+        break;
+      }
+    }
+
+    if (encontrado == -1) return 1;
+  }
+
+  // 4. Decodificar os quatro últimos dígitos.
+  for (int i = 4; i < TAM_IDENTIFICADOR; i++) {
+    int inicio = 36 + (i - 4) * 7;
+    int encontrado = -1;
+
+    for (int d = 0; d < 10; d++) {
+      if (strncmp(codigo + inicio, R_CODE[d], 7) == 0) {
+        encontrado = d;
+        identificador[i] = encontrado + '0';
+        break;
+      }
+    }
+
+    if (encontrado == -1) return 1;
+  }
+
+  // 5. Finalizar a string do identificador.
+  identificador[TAM_IDENTIFICADOR] = '\0';
+  
+  // 6. Validar o identificador recuperado.
+  if (validar_identificador(identificador) != 0) {
+    return 1;
+  }
+  
+  // 7. Retornar o resultado.
+  return 0;
+}

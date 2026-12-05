@@ -56,7 +56,7 @@ int extrair_codigo(const Imagem *imagem, char *codigo) {
     }
 
     // 7. Retornar o resultado.
-    return 0;
+    return;
   }
 
   return 1;
