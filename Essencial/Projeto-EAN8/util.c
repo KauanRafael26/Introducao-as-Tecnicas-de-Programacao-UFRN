@@ -75,3 +75,11 @@ int verificar_sobrescrita(const char *nome_arquivo) {
 
   return 1;
 }
+
+void informar_erro(const char *mensagem, const char *programa) {
+  fprintf(stderr, "Erro: %s\n", mensagem);
+
+  if (programa != NULL) {
+    fprintf(stderr, "Consulte '%s --help' para mais informações.\n", programa);
+  }
+}
