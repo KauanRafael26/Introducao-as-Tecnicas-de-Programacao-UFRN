@@ -50,7 +50,7 @@ static void exibir_ajuda(const char *programa) {
   printf("    Padrão: 50.\n\n");
 
   printf("  arquivo\n");
-  printf("    Nome do arquivo PBM de saída.\n");
+  printf("    Nome do arquivo de saída com extensão '.pbm'.\n");
   printf("    Padrão: codigo.pbm.\n\n");
 
   printf("OPÇÕES:\n");
@@ -64,6 +64,15 @@ static void exibir_ajuda(const char *programa) {
   printf("  Os argumentos opcionais são posicionais.\n");
   printf("  Caso o arquivo já exista, será solicitada "
          "autorização para sobrescrevê-lo.\n");
+
+  printf("\nLIMITES DA IMAGEM:\n");
+  printf("  Largura máxima: 10.000 pixels.\n");
+  printf("  Altura máxima: 10.000 pixels.\n");
+  printf("  Área máxima: 10.000.000 de pixels.\n\n");
+
+  printf("CÓDIGOS DE RETORNO:\n");
+  printf("  0    Execução bem-sucedida.\n");
+  printf("  1    Erro durante a execução.\n");
 }
 
 int main(int argc, char *argv[]) {

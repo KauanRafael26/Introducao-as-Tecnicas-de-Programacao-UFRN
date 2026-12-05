@@ -91,6 +91,11 @@ static void exibir_ajuda(const char *programa) {
   printf("  0    Execução bem-sucedida.\n");
   printf("  1    Argumentos ou arquivo inválidos.\n");
   printf("  2    Nenhum EAN-8 válido encontrado.\n");
+
+  printf("\nOBSERVAÇÕES:\n");
+  printf("  O código deve estar orientado horizontalmente,\n");
+  printf("  com barras verticais e módulos uniformes.\n");
+  printf("  Apenas imagens PBM no formato P1 são suportadas.\n");
 }
 
 int main(int argc, char *argv[]) {
@@ -142,8 +147,8 @@ int main(int argc, char *argv[]) {
   // 7. Verificar o resultado da extração.
   if (extracao != 0) {
     informar_erro("Nenhum código EAN-8 válido encontrado na imagem.\n"
-                  "Verifique se as barras estão na horizontal, "
-                  "os módulos são uniformes e o identificador é válido.",
+                  "Verifique a orientação do código, a uniformidade "
+                  "dos módulos e a validade do identificador.",
                   NULL);
 
     return 2;
