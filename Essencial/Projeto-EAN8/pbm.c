@@ -10,7 +10,13 @@
 
 Imagem *criar_imagem(int largura, int altura) {
   // 1. Validar as dimensões.
-  if (largura > MAX_DIMENSAO || altura > MAX_DIMENSAO || largura > MAX_PIXELS / altura) return NULL;
+  if (largura <= 0 || altura <= 0) return NULL;
+
+  if (largura > MAX_DIMENSAO ||
+      altura > MAX_DIMENSAO ||
+      largura > MAX_PIXELS / altura) {
+    return NULL;
+  }
 
   // 2. Alocar a estrutura Imagem.
   Imagem *imagem = malloc(sizeof(Imagem));
