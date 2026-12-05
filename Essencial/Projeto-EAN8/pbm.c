@@ -5,9 +5,12 @@
 #include "pbm.h"
 #include "util.h"
 
+#define MAX_DIMENSAO 10000
+#define MAX_PIXELS 10000000
+
 Imagem *criar_imagem(int largura, int altura) {
   // 1. Validar as dimensões.
-  if (largura <= 0 || altura <= 0) return NULL;
+  if (largura > MAX_DIMENSAO || altura > MAX_DIMENSAO || largura > MAX_PIXELS / altura) return NULL;
 
   // 2. Alocar a estrutura Imagem.
   Imagem *imagem = malloc(sizeof(Imagem));
@@ -180,11 +183,6 @@ Imagem *ler_pbm(const char *nome_arquivo) {
   // 4. Ler e validar a largura e a altura.
   int largura, altura;
   if (ler_dimensao_pbm(arquivo, &largura) != 0 || ler_dimensao_pbm(arquivo, &altura) != 0) {
-    fclose(arquivo);
-    return NULL;
-  }
-  // Proteção contra imagens muito grandes.
-  if (largura > 10000 || altura > 10000 || largura > 10000000 / altura) {
     fclose(arquivo);
     return NULL;
   }
